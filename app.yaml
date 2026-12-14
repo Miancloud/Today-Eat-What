@@ -1,5 +1,5 @@
-name: Whateat
-description: ""
+name: Today-Eat-What
+description: 使用 Arduino UNO Q 製作的 AI 美食推薦系統，透過隨機抽選決定今天的用餐條件，再由 AI
 ports: []
 bricks:
 - arduino:web_ui: {}
