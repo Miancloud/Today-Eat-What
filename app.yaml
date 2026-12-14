@@ -1,0 +1,7 @@
+name: Whateat
+description: ""
+ports: []
+bricks:
+- arduino:web_ui: {}
+- arduino:llm: {}
+icon: 🍭

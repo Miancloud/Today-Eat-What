@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>今天吃什麼？</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    padding: 25px;
+    font-family: "Microsoft JhengHei", sans-serif;
+    background: linear-gradient(135deg, #fff3dc, #ffe0e0);
+    color: #493b35;
+}
+
+.container {
+    max-width: 1400px;
+    margin: auto;
+}
+
+h1 {
+    text-align: center;
+    font-size: 38px;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #91776b;
+    margin-bottom: 30px;
+}
+
+/* 左右雙欄 */
+
+.main-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+    align-items: start;
+}
+
+.panel {
+    background: white;
+    border-radius: 20px;
+    padding: 25px;
+    box-shadow: 0 5px 20px #00000010;
+}
+
+/* 按鈕 */
+
+button {
+    border: none;
+    border-radius: 12px;
+    padding: 15px 25px;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover {
+    transform: translateY(-2px);
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.primary {
+    background: #ff956d;
+    color: white;
+    width: 100%;
+    font-size: 22px;
+    padding: 18px;
+}
+
+.secondary {
+    background: #f4c7a1;
+    color: #493b35;
+    width: 100%;
+    margin-top: 20px;
+}
+
+/* 條件清單 */
+
+.category {
+    margin-bottom: 25px;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 20px;
+}
+
+.category h3 {
+    margin-bottom: 12px;
+    color: #a66b50;
+}
+
+.option-row {
+    display: grid;
+    grid-template-columns: 1fr 110px 110px;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    margin-bottom: 8px;
+    border-radius: 10px;
+    background: #fff7ef;
+}
+
+.option-name {
+    font-size: 17px;
+    font-weight: bold;
+}
+
+.choice {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.choice input {
+    width: 17px;
+    height: 17px;
+    accent-color: #ff956d;
+    cursor: pointer;
+}
+
+.choice.disabled {
+    color: #bdbdbd;
+    cursor: not-allowed;
+}
+
+.choice.disabled input {
+    cursor: not-allowed;
+    accent-color: #cccccc;
+}
+
+.option-header {
+    display: grid;
+    grid-template-columns: 1fr 110px 110px;
+    gap: 10px;
+    padding: 8px 12px;
+    color: #a57c67;
+    font-size: 14px;
+    font-weight: bold;
+    text-align: center;
+}
+
+.option-header span:first-child {
+    text-align: left;
+}
+
+/* 抽選結果 */
+
+.result {
+    display: none;
+    text-align: center;
+    scroll-margin-top: 20px;
+}
+
+.status {
+    font-size: 19px;
+    color: #c47b56;
+    margin: 20px 0;
+}
+
+.big-result {
+    background: #fff0e4;
+    border-radius: 20px;
+    padding: 30px 15px;
+    margin: 20px 0;
+    min-height: 180px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+}
+
+.big-result h2 {
+    font-size: 32px;
+    margin: 10px;
+    color: #e77d53;
+}
+
+.big-result p {
+    font-size: 25px;
+    font-weight: bold;
+}
+
+.small-title {
+    font-size: 16px;
+    color: #a57c67;
+}
+
+/* 完整結果 */
+
+.result-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 15px;
+    border-bottom: 1px solid #eee;
+    font-size: 18px;
+    gap: 10px;
+}
+
+.result-row strong {
+    color: #e77d53;
+}
+
+/* AI 料理建議 */
+
+.recipe {
+    background: #fff7dc;
+    padding: 20px;
+    border-radius: 15px;
+    margin-top: 20px;
+    line-height: 1.8;
+    text-align: left;
+}
+
+.recipe h3 {
+    color: #bd794d;
+}
+
+.recipe p {
+    font-size: 18px;
+}
+
+/* 左側抽選按鈕 */
+
+.draw-area {
+    margin-top: 25px;
+}
+
+/* 手機版 */
+
+@media(max-width: 850px) {
+
+    body {
+        padding: 15px;
+    }
+
+    .main-layout {
+        grid-template-columns: 1fr;
+    }
+
+    h1 {
+        font-size: 30px;
+    }
+
+    .panel {
+        padding: 18px;
+    }
+
+    .big-result h2 {
+        font-size: 26px;
+    }
+
+}
+
+@media(max-width: 450px) {
+
+    .option-row,
+    .option-header {
+        grid-template-columns: 1fr 85px 85px;
+        gap: 5px;
+    }
+
+    .option-name {
+        font-size: 15px;
+    }
+
+    .choice {
+        font-size: 12px;
+    }
+
+    .result-row {
+        font-size: 16px;
+    }
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🍽️ 今天吃什麼？</h1>
+
+    <p class="subtitle">
+        讓 UNO Q 幫你解決今天的選擇困難症！
+    </p>
+
+    <div class="main-layout">
+
+        <!-- 左側：抽選條件 -->
+
+        <div class="panel">
+
+            <h2>⚙️ 抽選條件設定</h2>
+
+            <p>
+                可以設定一定要抽到的項目，也可以排除不想出現的項目。
+            </p>
+
+            <p style="color:#a57c67;font-size:14px;">
+
+                ※ 每個分類最多只能選一個「一定要有」。
+                選擇必選後，該分類其他項目將暫時鎖定。
+
+            </p>
+
+            <div id="optionList"></div>
+
+            <div class="draw-area">
+
+                <button
+                    class="primary"
+                    id="drawBtn"
+                    type="button"
+                >
+                    🎲 抽選今天吃什麼！
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- 右側：抽選結果 -->
+
+        <div class="panel result" id="result">
+
+            <h2>🎉 抽選結果</h2>
+
+            <div class="status" id="status">
+                等待抽選...
+            </div>
+
+            <div class="big-result" id="bigResult">
+
+                <p>準備開始！</p>
+
+            </div>
+
+            <h3>📋 完整結果</h3>
+
+            <div class="result-row">
+                <span>主食</span>
+                <strong id="food">等待抽選...</strong>
+            </div>
+
+            <div class="result-row">
+                <span>預算</span>
+                <strong id="budget">等待抽選...</strong>
+            </div>
+
+            <div class="result-row">
+                <span>料理類型</span>
+                <strong id="cuisine">等待抽選...</strong>
+            </div>
+
+            <div class="result-row">
+                <span>用餐地點</span>
+                <strong id="restaurant">等待抽選...</strong>
+            </div>
+
+
+            <!-- AI 料理建議 -->
+
+            <div class="recipe" id="recipe" style="display:none;">
+
+                <h3>🤖 AI 料理建議</h3>
+
+                <p id="recipeText"></p>
+
+            </div>
+
+
+            <!-- 重新抽選 -->
+
+            <button
+                class="secondary"
+                id="redrawBtn"
+                type="button"
+                disabled
+            >
+                🔄 重新抽選
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+
+// ==============================
+// 抽選項目
+// ==============================
+
+const categories = {
+
+    "主食": [
+        "米飯",
+        "麵食",
+        "粥粉",
+        "輕食"
+    ],
+
+    "預算": [
+        "100元",
+        "200元",
+        "300元",
+        "500元",
+        "1000元"
+    ],
+
+    "料理類型": [
+        "台式",
+        "中式",
+        "日式",
+        "韓式",
+        "東南亞",
+        "西式"
+    ],
+
+    "用餐地點": [
+        "速食店",
+        "火鍋店",
+        "燒烤店",
+        "咖啡廳",
+        "吃到飽",
+        "小吃攤",
+        "便利商店"
+    ]
+
+};
+
+
+// ==============================
+// 建立整合清單
+// ==============================
+
+function createLists() {
+
+    const optionList =
+        document.getElementById("optionList");
+
+    optionList.innerHTML = "";
+
+    for (const category in categories) {
+
+        let html = `
+
+            <div class="category">
+
+                <h3>${category}</h3>
+
+                <div class="option-header">
+
+                    <span>項目</span>
+
+                    <span>⭐ 一定要有</span>
+
+                    <span>🚫 不要出現</span>
+
+                </div>
+
+        `;
+
+        categories[category].forEach(item => {
+
+            html += `
+
+                <div class="option-row">
+
+                    <span class="option-name">
+                        ${item}
+                    </span>
+
+                    <label class="choice">
+
+                        <input
+                            type="checkbox"
+                            class="required-option"
+                            data-category="${category}"
+                            data-item="${item}"
+                        >
+
+                        一定要有
+
+                    </label>
+
+                    <label class="choice">
+
+                        <input
+                            type="checkbox"
+                            class="exclude-option"
+                            data-category="${category}"
+                            data-item="${item}"
+                        >
+
+                        不要出現
+
+                    </label>
+
+                </div>
+
+            `;
+
+        });
+
+        html += `</div>`;
+
+        optionList.innerHTML += html;
+
+    }
+
+    document.querySelectorAll(".required-option")
+        .forEach(input => {
+
+            input.addEventListener(
+                "change",
+                updateCheckboxes
+            );
+
+        });
+
+    document.querySelectorAll(".exclude-option")
+        .forEach(input => {
+
+            input.addEventListener(
+                "change",
+                updateCheckboxes
+            );
+
+        });
+
+}
+
+
+// ==============================
+// 更新勾選狀態
+// ==============================
+
+function updateCheckboxes() {
+
+    const requiredInputs =
+        document.querySelectorAll(".required-option");
+
+    const excludeInputs =
+        document.querySelectorAll(".exclude-option");
+
+    const requiredByCategory = {};
+
+    requiredInputs.forEach(input => {
+
+        if (input.checked) {
+
+            requiredByCategory[input.dataset.category] =
+                input.dataset.item;
+
+        }
+
+    });
+
+    requiredInputs.forEach(input => {
+
+        const category = input.dataset.category;
+
+        const item = input.dataset.item;
+
+        const selectedRequired =
+            requiredByCategory[category];
+
+        const excludeInput =
+            Array.from(excludeInputs).find(
+                e =>
+                    e.dataset.category === category &&
+                    e.dataset.item === item
+            );
+
+        if (selectedRequired !== undefined) {
+
+            input.disabled =
+                selectedRequired !== item;
+
+        } else {
+
+            input.disabled = excludeInput.checked;
+
+        }
+
+        input.closest(".choice").classList.toggle(
+            "disabled",
+            input.disabled
+        );
+
+    });
+
+    excludeInputs.forEach(input => {
+
+        const category = input.dataset.category;
+
+        const item = input.dataset.item;
+
+        const selectedRequired =
+            requiredByCategory[category];
+
+        const requiredInput =
+            Array.from(requiredInputs).find(
+                r =>
+                    r.dataset.category === category &&
+                    r.dataset.item === item
+            );
+
+        if (selectedRequired !== undefined) {
+
+            input.disabled = true;
+
+        } else {
+
+            input.disabled = requiredInput.checked;
+
+        }
+
+        input.closest(".choice").classList.toggle(
+            "disabled",
+            input.disabled
+        );
+
+    });
+
+}
+
+
+// ==============================
+// 取得勾選資料
+// ==============================
+
+function getChecked(name) {
+
+    const className =
+        name === "required"
+            ? ".required-option"
+            : ".exclude-option";
+
+    return Array.from(
+        document.querySelectorAll(className + ":checked")
+    ).map(input => input.dataset.item);
+
+}
+
+
+// ==============================
+// 清除結果
+// ==============================
+
+function resetResults() {
+
+    document.getElementById("food").innerText =
+        "等待抽選...";
+
+    document.getElementById("budget").innerText =
+        "等待抽選...";
+
+    document.getElementById("cuisine").innerText =
+        "等待抽選...";
+
+    document.getElementById("restaurant").innerText =
+        "等待抽選...";
+
+    const bigResult =
+        document.getElementById("bigResult");
+
+    bigResult.innerHTML =
+        "<p>🎲 正在準備抽選...</p>";
+
+    delete bigResult.dataset.category;
+
+    delete bigResult.dataset.value;
+
+    document.getElementById("recipe").style.display =
+        "none";
+
+    document.getElementById("recipeText").innerText =
+        "";
+
+    document.getElementById("status").innerText =
+        "正在準備抽選...";
+
+    if ("speechSynthesis" in window) {
+
+        window.speechSynthesis.cancel();
+
+    }
+
+}
+
+
+// ==============================
+// 語音輸出
+// ==============================
+
+function speak(text) {
+
+    if (!("speechSynthesis" in window)) {
+
+        console.error("瀏覽器不支援語音朗讀功能");
+
+        return;
+
+    }
+
+    window.speechSynthesis.cancel();
+
+    const utterance =
+        new SpeechSynthesisUtterance(text);
+
+    utterance.lang = "zh-TW";
+
+    utterance.rate = 1;
+
+    utterance.pitch = 1;
+
+    utterance.onstart = () => {
+
+        console.log("開始播放語音：", text);
+
+    };
+
+    utterance.onerror = (event) => {
+
+        console.error("語音播放失敗：", event.error);
+
+    };
+
+    window.speechSynthesis.speak(utterance);
+
+}
+
+
+// ==============================
+// 更新揭曉結果
+// ==============================
+
+function updateResults(result) {
+
+    const mapping = {
+
+        "主食": "food",
+
+        "預算": "budget",
+
+        "料理類型": "cuisine",
+
+        "用餐地點": "restaurant"
+
+    };
+
+    const bigResult =
+        document.getElementById("bigResult");
+
+    for (const category of Object.keys(mapping)) {
+
+        if (!(category in result)) {
+
+            continue;
+
+        }
+
+        const value = result[category];
+
+        const element =
+            document.getElementById(mapping[category]);
+
+        element.innerText = value;
+
+        // 只有分類或結果改變時才更新中央顯示
+
+        if (
+            bigResult.dataset.category !== category ||
+            bigResult.dataset.value !== value
+        ) {
+
+            bigResult.dataset.category = category;
+
+            bigResult.dataset.value = value;
+
+            bigResult.innerHTML = `
+
+                <span class="small-title">
+                    🎉 抽選結果
+                </span>
+
+                <h2>${category}</h2>
+
+                <p>${value}</p>
+
+            `;
+
+        }
+
+    }
+
+}
+
+
+// ==============================
+// 查詢抽選進度
+// ==============================
+
+async function checkProgress(drawId) {
+
+    while (true) {
+
+        const response = await fetch("/status", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+
+                draw_id: drawId
+
+            })
+
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+
+            throw new Error(
+                data.error || "讀取抽選進度失敗"
+            );
+
+        }
+
+        // 更新目前揭曉的項目
+
+        updateResults(data.result);
+
+        // 顯示目前進度
+
+        document.getElementById("status").innerText =
+            data.message;
+
+        // 全部完成
+
+        if (data.done) {
+
+            if (data.error) {
+
+                throw new Error(data.error);
+
+            }
+
+            // 顯示 AI 料理建議
+
+            document.getElementById("recipeText").innerText =
+                data.recipe || "目前沒有料理建議。";
+
+            document.getElementById("recipe").style.display =
+                "block";
+
+            // 組合語音內容
+
+            const result = data.result;
+
+            const speechText =
+
+                "今天抽選結果出爐！" +
+
+                "主食是" + result["主食"] + "。" +
+
+                "預算是" + result["預算"] + "。" +
+
+                "料理類型是" + result["料理類型"] + "。" +
+
+                "用餐地點是" + result["用餐地點"] + "。" +
+
+                "料理建議是：" +
+
+                (data.recipe || "今天祝你用餐愉快！");
+
+            // 全部完成後播放一次
+
+            speak(speechText);
+
+            break;
+
+        }
+
+        await new Promise(resolve =>
+            setTimeout(resolve, 300)
+        );
+
+    }
+
+}
+
+
+// ==============================
+// 開始抽選
+// ==============================
+
+async function drawFood() {
+
+    const drawBtn =
+        document.getElementById("drawBtn");
+
+    const redrawBtn =
+        document.getElementById("redrawBtn");
+
+    const status =
+        document.getElementById("status");
+
+    const result =
+        document.getElementById("result");
+
+    // 取得必選與排除資料
+
+    const excluded = getChecked("exclude");
+
+    const required = getChecked("required");
+
+    // 檢查必選與排除衝突
+
+    const conflict = required.filter(
+        item => excluded.includes(item)
+    );
+
+    if (conflict.length > 0) {
+
+        alert(
+            "不能同時設定為排除和必選：\n" +
+            conflict.join("、")
+        );
+
+        return;
+
+    }
+
+    // 檢查每個分類的必選數量
+
+    for (const category in categories) {
+
+        const count = required.filter(
+            item => categories[category].includes(item)
+        ).length;
+
+        if (count > 1) {
+
+            alert(
+                category + "只能選擇一個必選項目！"
+            );
+
+            return;
+
+        }
+
+    }
+
+    // 檢查分類是否全部排除
+
+    for (const category in categories) {
+
+        const available = categories[category].filter(
+            item => !excluded.includes(item)
+        );
+
+        if (available.length === 0) {
+
+            alert(
+                category + "的選項全部被排除了！"
+            );
+
+            return;
+
+        }
+
+    }
+
+    // 開始抽選
+
+    drawBtn.disabled = true;
+
+    redrawBtn.disabled = true;
+
+    result.style.display = "block";
+
+    resetResults();
+
+    status.innerText = "🎲 正在準備抽選...";
+
+    // 自動移動到抽選結果區域
+
+    result.scrollIntoView({
+
+        behavior: "smooth",
+
+        block: "start"
+
+    });
+
+    try {
+
+        const response = await fetch("/draw", {
+
+            method: "POST",
+
+            headers: {
+
+                "Content-Type": "application/json"
+
+            },
+
+            body: JSON.stringify({
+
+                excluded: excluded,
+
+                required: required
+
+            })
+
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+
+            throw new Error(
+                data.error || "抽選失敗"
+            );
+
+        }
+
+        // 等待抽選全部完成
+
+        await checkProgress(data.draw_id);
+
+        status.innerText =
+            "🎉 抽選完成！今天就決定吃這個！";
+
+    }
+
+    catch(error) {
+
+        status.innerText =
+            "❌ " + error.message;
+
+        alert(error.message);
+
+    }
+
+    finally {
+
+        drawBtn.disabled = false;
+
+        redrawBtn.disabled = false;
+
+    }
+
+}
+
+
+// ==============================
+// 按鈕事件
+// ==============================
+
+document.getElementById("drawBtn")
+    .addEventListener("click", drawFood);
+
+document.getElementById("redrawBtn")
+    .addEventListener("click", drawFood);
+
+
+// ==============================
+// 初始化
+// ==============================
+
+createLists();
+
+updateCheckboxes();
+
+
+</script>
+
+</body>
+
+</html>
